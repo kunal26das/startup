@@ -7,14 +7,14 @@ compatibility: Requires Node.js and the repository's pinned OpenSpec tooling.
 metadata:
   author: openspec
   version: "1.0"
-  generatedBy: "1.14.1"
+  generatedBy: "2.3.0"
 ---
 
 **Startup scope and continuation:** Follow the user's request and existing authorization. A planning-only request, an explicit one-step workflow, or a guided onboarding request retains its requested stopping points and feedback pauses. When this workflow is a phase of an already-authorized implementation task, finish the phase and continue through the appropriate next workflow without requiring another approval or a new user message. Later stop/confirmation language does not revoke that existing authorization. Ask about material ambiguity or genuinely missing authorization; preserve local work and never expand scope based on a template or fixture.
 
 Guide the user through their first complete OpenSpec workflow cycle. This is a teaching experience—you'll do real work in their codebase while explaining each step.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `node scripts/openspec.mjs store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `node scripts/openspec.mjs status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `node scripts/openspec.mjs store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `node scripts/openspec.mjs status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Project check:** These steps expect a project that already uses OpenSpec. Before the first step that writes anything (`new change`, `archive`, `sync specs`, or authoring an artifact file), confirm the project has a root: run `node scripts/openspec.mjs list --json` (with `--store <id>` when a store is selected, since the store is then the root) and read `root`. A root object means the project is set up. `"root": null` means it is not - there is no `openspec/` directory here, and a write such as `node scripts/openspec.mjs new change` would create one as a side effect. The command also exits non-zero, which is that answer rather than a broken CLI, so read the JSON instead of retrying or working around it.
 
@@ -163,7 +163,7 @@ Spend 1-2 minutes investigating the relevant code:
 │   [Optional: ASCII diagram if helpful]  │
 └─────────────────────────────────────────┘
 
-Explore mode (`$openspec-explore (Codex) or /openspec-explore (other agents)`) is for this kind of thinking—investigating before implementing. You can use it anytime you need to think through a problem.
+Use exploration to work through questions before implementing a change.
 
 Now let's create a change to hold our work.
 ```
@@ -174,6 +174,8 @@ Now let's create a change to hold our work.
 
 ## Phase 4: Create the Change
 
+If the user is continuing an existing change, skip this phase and use its status to resume the tutorial.
+
 **EXPLAIN:**
 ```
 ## Creating a Change
@@ -183,26 +185,18 @@ A "change" in OpenSpec is a container for all the thinking and planning around a
 Let me create one for our task.
 ```
 
-**DO:** Create the change with a derived kebab-case name:
+**DO:** Use `node scripts/openspec.mjs instructions create --json` (with `--store <id>` for a selected store) as the **Project check** for creation. Follow the root and error rules above. If an older CLI returns JSON without a `root` field, use `node scripts/openspec.mjs list --json` for the check and continue without lifecycle actions.
+
+If `lifecycleError` is present, report its `issues` and `fix` and stop before creating any files. If `lifecycle.before` is present, handle those actions once following `lifecycle.handling`.
+
+Create the change with a derived kebab-case name:
 ```bash
-node scripts/openspec.mjs new change "<derived-name>"
+node scripts/openspec.mjs new change "<name>"
 ```
 
-**SHOW:**
-```
-Created: <changeRoot from status JSON>
+If `node scripts/openspec.mjs new change` fails, report the error and stop. Otherwise, handle `lifecycle.completed` once from the earlier response, following `lifecycle.handling`, before writing any planning artifacts. If an action fails, keep the change and report what happened. If the user asks to retry, check what the action already did.
 
-The folder structure:
-```
-<changeRoot>/
-├── proposal.md    ← Why we're doing this (empty, we'll fill it)
-├── design.md      ← How we'll build it (empty)
-├── specs/         ← Detailed requirements (empty)
-└── tasks.md       ← Implementation checklist (empty)
-```
-
-Now let's fill in the first artifact—the proposal.
-```
+**SHOW:** Run `node scripts/openspec.mjs status --change "<name>" --json`. Show the user the new `changeRoot` and its `.openspec.yaml`. Use the schema's artifact list to explain which files you'll create during planning.
 
 ---
 
@@ -422,28 +416,11 @@ Then ask:
 Now we implement each task, checking them off as we go. I'll announce each one and occasionally note how the specs/design informed the approach.
 ```
 
-**DO:** For each task:
+**DO:** Follow the installed `$openspec-apply-change (Codex) or /openspec-apply-change (other agents)` workflow for this change and the selected store. As it works, announce each task and briefly point out where a spec or design decision guides the implementation.
 
-1. Announce: "Working on task N: [description]"
-2. Implement the change in the codebase
-3. Reference specs/design naturally: "The spec says X, so I'm doing Y"
-4. Mark complete in tasks.md: `- [ ]` → `- [x]`
-5. Brief status: "✓ Task N complete"
+If Apply pauses or is blocked, show where it stopped and wait. If Apply is unavailable, tell the user how to enable it by adding the workflow to `tools/ai/openspec-profile.json` and running `node scripts/setup-ai.mjs`, and pause the tutorial here.
 
-Keep narration light—don't over-explain every line of code.
-
-After all tasks:
-
-```
-## Implementation Complete
-
-All tasks done:
-- [x] Task 1
-- [x] Task 2
-- [x] ...
-
-The change is implemented! One more step—let's archive it.
-```
+Once Apply reports completion, summarize the work and introduce Archive.
 
 ---
 
@@ -453,31 +430,23 @@ The change is implemented! One more step—let's archive it.
 ```
 ## Archiving
 
-When a change is complete, we archive it. The archive path is derived from `planningHome.changesDir` and the date.
+When a change is complete, we archive it. The archive workflow offers to merge its spec updates into your main specs, then moves the change to the archive folder.
 
 Archived changes become your project's decision history—you can always find them later to understand why something was built a certain way.
 ```
 
-**DO:** Archive the change (`--yes` answers the confirmation prompts, which you cannot answer from a tool call):
-```bash
-node scripts/openspec.mjs archive "<name>" --yes
-```
-
-**SHOW:**
-```
-Archived to: `<planningHome.changesDir>/archive/<target-name>/` (the target name prepends today's date, unless the name already starts with a `YYYY-MM-DD-` prefix — then it is kept as-is, no second date)
-
-The change is now part of your project's history. The code is in your codebase, the decision record is preserved.
-```
+**DO:** Archive the change using the `$openspec-archive-change (Codex) or /openspec-archive-change (other agents)` workflow. Summarize the outcome and explain what remains if the change is still open. If the skill is unavailable, explain how to add it to `tools/ai/openspec-profile.json`, then run `node scripts/setup-ai.mjs`. Do not archive another way.
 
 ---
 
 ## Phase 11: Recap & Next Steps
 
+Summarize the steps completed and explain what remains, using the example below as a guide.
+
 ```
 ## Congratulations!
 
-You just completed a full OpenSpec cycle:
+You just went through the OpenSpec cycle:
 
 1. **Explore** - Thought through the problem
 2. **New** - Created a change container
@@ -492,26 +461,15 @@ This same rhythm works for any size change—a small fix or a major feature.
 
 ---
 
-## Command Reference
+## Skill Reference
 
-**The commands you have installed:**
-
- | Command          | What it does                               |
- |------------------|--------------------------------------------|
- | `$openspec-propose (Codex) or /openspec-propose (other agents)` | Create a change and generate all artifacts |
- | `$openspec-explore (Codex) or /openspec-explore (other agents)` | Think through problems before/during work  |
- | `$openspec-apply-change (Codex) or /openspec-apply-change (other agents)`   | Implement tasks from a change              |
- | `$openspec-archive-change (Codex) or /openspec-archive-change (other agents)` | Archive a completed change                 |
- | `$openspec-new-change (Codex) or /openspec-new-change (other agents)`     | Start a new change, one artifact at a time |
- | `$openspec-continue-change (Codex) or /openspec-continue-change (other agents)` | Continue working on an existing change    |
- | `$openspec-ff-change (Codex) or /openspec-ff-change (other agents)`      | Fast-forward: create all artifacts at once |
- | `$openspec-verify-change (Codex) or /openspec-verify-change (other agents)`  | Verify implementation matches artifacts    |
+List the OpenSpec workflows available to you in this session, with one line explaining each. Omit workflows you cannot invoke.
 
 ---
 
 ## What's Next?
 
-Try `$openspec-propose (Codex) or /openspec-propose (other agents)` on something you actually want to build. You've got the rhythm now!
+Ask me to start a change for something you want to build.
 ```
 
 ---
@@ -526,35 +484,23 @@ If the user says they need to stop, want to pause, or seem disengaged:
 No problem! Your change is saved at the `changeRoot` reported by `node scripts/openspec.mjs status --change "<name>" --json`.
 
 To pick up where we left off later, `node scripts/openspec.mjs status --change "<name>" --json` shows exactly where the change stands.
-- `$openspec-continue-change (Codex) or /openspec-continue-change (other agents) <name>` - Resume artifact creation
-- `$openspec-apply-change (Codex) or /openspec-apply-change (other agents) <name>` - Jump to implementation (if tasks exist)
+Offer one next step from the workflows available to you.
 
 The work won't be lost. Come back whenever you're ready.
 ```
 
 Exit gracefully without pressure.
 
-### User just wants command reference
+### User just wants skill reference
 
-If the user says they just want to see the commands or skip the tutorial:
+If the user says they just want to see the skills or skip the tutorial:
 
 ```
 ## OpenSpec Quick Reference
 
-**The commands you have installed:**
+List the OpenSpec workflows available to you in this session, with one line explaining each. Omit workflows you cannot invoke.
 
- | Command                  | What it does                               |
- |--------------------------|--------------------------------------------|
- | `$openspec-propose (Codex) or /openspec-propose (other agents) <name>`  | Create a change and generate all artifacts |
- | `$openspec-explore (Codex) or /openspec-explore (other agents)`         | Think through problems (no code changes)   |
- | `$openspec-apply-change (Codex) or /openspec-apply-change (other agents) <name>`    | Implement tasks                            |
- | `$openspec-archive-change (Codex) or /openspec-archive-change (other agents) <name>`  | Archive when done                          |
- | `$openspec-new-change (Codex) or /openspec-new-change (other agents) <name>`      | Start a new change, step by step           |
- | `$openspec-continue-change (Codex) or /openspec-continue-change (other agents) <name>` | Continue an existing change                |
- | `$openspec-ff-change (Codex) or /openspec-ff-change (other agents) <name>`       | Fast-forward: all artifacts at once        |
- | `$openspec-verify-change (Codex) or /openspec-verify-change (other agents) <name>`   | Verify implementation                      |
-
-Try `$openspec-propose (Codex) or /openspec-propose (other agents)` to start your first change.
+Ask me to start your first change.
 ```
 
 Exit gracefully.
