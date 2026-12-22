@@ -7,14 +7,14 @@ compatibility: Requires Node.js and the repository's pinned OpenSpec tooling.
 metadata:
   author: openspec
   version: "1.0"
-  generatedBy: "1.14.1"
+  generatedBy: "2.3.0"
 ---
 
 **Startup scope and continuation:** Follow the user's request and existing authorization. A planning-only request, an explicit one-step workflow, or a guided onboarding request retains its requested stopping points and feedback pauses. When this workflow is a phase of an already-authorized implementation task, finish the phase and continue through the appropriate next workflow without requiring another approval or a new user message. Later stop/confirmation language does not revoke that existing authorization. Ask about material ambiguity or genuinely missing authorization; preserve local work and never expand scope based on a template or fixture.
 
 Archive a completed change in the experimental workflow.
 
-**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `node scripts/openspec.mjs store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `node scripts/openspec.mjs status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
+**Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `node scripts/openspec.mjs store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `node scripts/openspec.mjs status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Project check:** These steps expect a project that already uses OpenSpec. Before the first step that writes anything (`new change`, `archive`, `sync specs`, or authoring an artifact file), confirm the project has a root: run `node scripts/openspec.mjs list --json` (with `--store <id>` when a store is selected, since the store is then the root) and read `root`. A root object means the project is set up. `"root": null` means it is not - there is no `openspec/` directory here, and a write such as `node scripts/openspec.mjs new change` would create one as a side effect. The command also exits non-zero, which is that answer rather than a broken CLI, so read the JSON instead of retrying or working around it.
 
@@ -42,17 +42,18 @@ If no root is found, check that this is the intended Startup checkout and inspec
 
    **Load current archive inputs before the existing archive checks:**
 
-   After resolving the selected change and planning root, run:
+   After resolving the selected change and planning root, run this once for the archive:
    ```bash
    node scripts/openspec.mjs instructions archive --change "<name>" --json
    ```
    Keep the same selected-root flags on this command. This lookup is advisory and
-   optional: it only supplies extra prompt inputs, so it must never block archiving.
+   optional: a failed lookup must never block archiving.
    If it exits non-zero or returns invalid JSON — for example on an older CLI that
    does not support this command yet — continue the archive workflow with no
-   context and no operation guidance. Do not report an error and do not stop.
+   context, no operation guidance, and no lifecycle actions.
+   Do not report an error and do not stop.
 
-   A successful response may omit both optional fields. Treat `context` as a
+   A successful response may omit every optional field. Treat `context` as a
    required prompt-level input: read and consider it, and apply relevant project
    facts, conventions, and constraints. Treat `operationGuidance` as optional
    additive advice: read and consider every entry, and follow entries that are
@@ -66,6 +67,10 @@ If no root is found, check that this is the intended Startup checkout and inspec
    either field, and do not copy their text verbatim into specs, change artifacts,
    or archive summaries unless the user separately asks for it. These are
    prompt-level behavior contracts, not enforceable checks.
+
+   The response may also include `lifecycle` (`before`, `completed`,
+   `handling`) or `lifecycleError`: project lifecycle actions for this archive.
+   Older CLIs omit both. When both are absent, skip every lifecycle step below.
 
 2. **Check artifact completion status**
 
@@ -107,10 +112,16 @@ If no root is found, check that this is the intended Startup checkout and inspec
 
 4. **Assess delta spec sync state**
 
+   If `lifecycleError` is present: report its `issues` and `fix`, and stop before syncing specs or moving the change. Archiving never reaches `lifecycle.completed` on a broken config.
+
+   **Check the archive target first:** Record the target name as `<target-name>`: use the change name as-is when it already starts with a `YYYY-MM-DD-` prefix; otherwise prepend the current date as `YYYY-MM-DD-<change-name>`. Never stack a second date (same rule as `node scripts/openspec.mjs archive`).
+
+   If `<planningHome.changesDir>/archive/<target-name>` already exists, stop before writing any main spec. Report the collision, name any main specs this run already synced, leave `changeRoot` where it is, and suggest renaming the existing archive or this change.
+
    Use `artifactPaths.specs.existingOutputPaths` from status JSON as the only
    delta-spec source. If the `specs` entry is missing or
-   `existingOutputPaths` is empty, proceed without a sync prompt and do not infer
-   delta specs from other artifacts.
+   `existingOutputPaths` is empty, skip sync and continue at the archive target recheck below.
+   The before actions still apply. Do not infer delta specs from other artifacts.
 
    **If delta specs exist:**
    - Compare each delta spec with its corresponding main spec at `<planningHome.root>/openspec/specs/<capability-path>/spec.md` (use the store-aware `planningHome.root` from step 2, not a hardcoded repo path)
@@ -124,16 +135,18 @@ If no root is found, check that this is the intended Startup checkout and inspec
 
    **Prompt options:**
    - If any capability is sync-blocked: explain why and offer only "Archive without syncing", "Cancel"
-   - Otherwise, if changes needed: "Sync now (recommended)", "Archive without syncing"
+   - Otherwise, if changes needed: "Sync now (recommended)", "Archive without syncing", "Cancel"
    - Otherwise, if already synced: "Archive now", "Sync anyway", "Cancel"
 
    Route on the answer:
    - "Cancel" — stop, do not archive
-   - "Archive without syncing" or "Archive now" — proceed to archive
-   - "Sync now" or "Sync anyway" — sync, then verify (below). Do not start any sync while a capability is sync-blocked; explain the blocker and repeat the available choices.
+   - "Archive without syncing" or "Archive now" — skip sync and continue through the checks below
+   - "Sync now" or "Sync anyway" — select sync, then continue through the checks below. Do not start any sync while a capability is sync-blocked; explain the blocker and repeat the available choices.
    - Anything else — ask again rather than archiving
 
-   Before a selected sync writes any main spec, run
+   After a pause, reuse the archive inputs from step 1 without fetching them again. Check the archive target again now. If `<planningHome.changesDir>/archive/<target-name>` exists, stop before writing any main spec, leave `changeRoot` where it is, and suggest renaming the existing archive or this change.
+
+   **Only if syncing was selected**, run
    `node scripts/openspec.mjs instructions specs --change "<name>" --json` once with the same
    selected-root flags. Require a zero exit status and valid artifact-instruction
    JSON. If the lookup fails or returns invalid JSON, report the error and stop
@@ -142,7 +155,11 @@ If no root is found, check that this is the intended Startup checkout and inspec
    form of main specs produced by this merge; do not use them as archive guidance,
    change CLI behavior, or copy the rule text into any output file.
 
-   Then run the `openspec-sync-specs` workflow inline (agent-driven intelligent merge) for change '<name>', passing the delta spec analysis and the fetched specs-rule snapshot from above, and wait for it to finish. The inline sync must reuse that snapshot without fetching `specs` instructions again. Do not delegate it to a background task — step 5 would move `changeRoot` out from under a sync that is still reading it, leaving the change archived and the main specs never updated. If your agent can only run it by delegation, delegate synchronously and wait for the result.
+   If `lifecycle.before` is present, handle it once following `lifecycle.handling`, whether or not you are syncing. If an action pauses, recheck the archive target before writing.
+
+   If syncing was not selected, skip sync and its verification and proceed to step 5.
+
+   Then run the `openspec-sync-specs` workflow inline if that skill is installed, or otherwise perform the delta-to-main-spec merge inline yourself (an agent-driven intelligent merge either way) for change '<name>', passing the delta spec analysis and the fetched specs-rule snapshot from above, and wait for it to finish. The inline sync must reuse that snapshot without fetching `specs` instructions again. Do not delegate it to a background task — step 5 would move `changeRoot` out from under a sync that is still reading it, leaving the change archived and the main specs never updated. If your agent can only run it by delegation, delegate synchronously and wait for the result.
 
    If the sync reports any stop or blocking condition, treat the sync as failed.
    Stop the archive immediately. Do not perform the post-sync content comparison and do not move its `changeRoot`.
@@ -170,15 +187,17 @@ If no root is found, check that this is the intended Startup checkout and inspec
    mkdir -p "<planningHome.changesDir>/archive"
    ```
 
-   Generate the target name: use the change name as-is when it already starts with a `YYYY-MM-DD-` prefix; otherwise prepend the current date as `YYYY-MM-DD-<change-name>`. Never stack a second date (same rule as `node scripts/openspec.mjs archive`).
+   Use the `<target-name>` recorded in step 4, unchanged.
 
-   **Check if target already exists:**
-   - If yes: Fail with error, suggest renaming existing archive or using different date
-   - If no: Move `changeRoot` to the archive directory
+   **Check again immediately before the move:**
+   - If the target now exists: Fail with error, leave `changeRoot` where it is, report any main specs step 4 synced, and suggest renaming the existing archive or this change
+   - If not: Move `changeRoot` to the archive directory
 
    ```bash
    mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"
    ```
+
+   After the move, if `lifecycle.completed` is present, handle it once following `lifecycle.handling`, whether or not specs were synced. The change now lives at its archive path.
 
 6. **Display summary**
 
@@ -208,7 +227,8 @@ If no root is found, check that this is the intended Startup checkout and inspec
 - Don't block archive on warnings - just inform and confirm
 - Preserve .openspec.yaml when moving to archive (it moves with the directory)
 - Show clear summary of what happened
-- If sync is requested, run the `openspec-sync-specs` workflow inline (agent-driven)
+- If sync is requested, run the `openspec-sync-specs` workflow inline if that skill is installed, or otherwise perform the delta-to-main-spec merge inline yourself (agent-driven either way)
+- When you merge inline because the sync skill is not installed, keep its safeguards. Delete a spec whose last requirement the delta removes only if the change's `.openspec.yaml` declares `retire_capabilities: true`, the spec has no other authored sections, and its path resolves inside the real specs root; otherwise stop before writing. After the merge, run `node scripts/openspec.mjs validate --specs` with the same selected-root flags, and treat a failure as a failed sync: stop and leave `changeRoot` where it is
 - Never archive while a spec sync is still in flight — run the sync inline and verify the main specs before moving `changeRoot`
 - If delta specs exist, always run the sync assessment and show the combined summary before prompting
 - Apply relevant runtime context and report conflicts; operation guidance remains advisory
@@ -216,3 +236,4 @@ If no root is found, check that this is the intended Startup checkout and inspec
 - Existing CLI checks, resolved paths, prompts, and command contracts are unchanged
 - Artifact rules constrain only the specs being written and are never operation guidance
 - Never copy runtime context, operation guidance, or artifact-rule text verbatim into output files
+- Take lifecycle actions only from the step 1 archive-inputs read, never from `node scripts/openspec.mjs lifecycle actions`. What an action does, including pausing for input, comes from its own `instructions`

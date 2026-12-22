@@ -12,7 +12,7 @@ the request or authorize publishing. [AGENTS.md](../AGENTS.md) describes this pr
 
 ## Set up once
 
-Use Node.js 24 and its bundled npm. The pinned OpenSpec 1.14.1 package supports Node.js 20.19.0
+Use Node.js 24 and its bundled npm. The pinned OpenSpec 2.3.0 package supports Node.js 22.20.0
 or newer; CI uses Node.js 24 on Linux, macOS, and Windows. From the repository root:
 
 ```sh
@@ -192,14 +192,17 @@ or need release credentials.
 
 ## Update the pinned tools
 
-As of 2026-10-14, `npm audit --prefix tools/ai` reports
-[GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) in OpenSpec's
-`fast-glob` → `micromatch` → `braces` dependency chain. Its four high-severity entries describe
-one stack-exhaustion issue involving deeply nested glob patterns; no patched `braces` release is
-available. The checked-in workflow uses ordinary default-schema patterns. This dependency is
-development tooling and is not included in Startup's published Kotlin artifacts. Review custom
-schemas and glob patterns before using them; track the upstream fix rather than applying npm's
-suggested downgrade to the incompatible OpenSpec 0.17.2.
+As of 2026-12-22, `npm audit --prefix tools/ai` reports three high-severity entries for one
+dependency chain: OpenSpec pins `skills` 1.9.0, which depends on a `tar` 7 release affected by
+archive-extraction advisories such as
+[GHSA-mhqm-9wj8-w7r4](https://github.com/advisories/GHSA-mhqm-9wj8-w7r4). The latest OpenSpec,
+2.4.2, still pins an affected `skills` release. OpenSpec uses `skills` to install and remove skill
+packages; this repository's renderer and launcher do not install remote skills or extract
+archives, and `scripts/openspec.mjs` refuses the upstream `init` and `update` commands. This
+dependency is development tooling and is not included in Startup's published Kotlin artifacts.
+Track an upstream OpenSpec release with a patched `skills` dependency rather than applying npm's
+suggested downgrade to OpenSpec 2.0.0. The `braces` advisory reported for OpenSpec 1.14.1 no longer
+applies: OpenSpec 2 replaced that glob dependency chain.
 
 For OpenSpec, review the upstream release, update the exact version in
 `tools/ai/package.json` and its lockfile together, install with `npm ci --prefix tools/ai --ignore-scripts`,
