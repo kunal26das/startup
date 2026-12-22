@@ -5,12 +5,34 @@ Apply each version's changes after the version you currently use. Use the
 
 | Current version | Sections to apply |
 | --- | --- |
-| 1.x | 2.0.0 removals, 2.1.0 factory validation, 3.0.0 API changes, 3.0.1 task handling, 4.0.0 dependency update, then 4.0.2 install retries |
-| 2.0.0 | 2.1.0 factory validation, 3.0.0 API changes, 3.0.1 task handling, 4.0.0 dependency update, then 4.0.2 install retries |
-| 2.1.0 | 3.0.0 API changes, 3.0.1 task handling, 4.0.0 dependency update, then 4.0.2 install retries |
-| 3.0.0 | 3.0.1 task failure and runner checks, 4.0.0 dependency update, then 4.0.2 install retries |
-| 3.0.1 | 4.0.0 dependency update, then 4.0.2 install retries |
-| 4.0.0–4.0.1 | 4.0.2 install retries |
+| 1.x | 2.0.0 removals, 2.1.0 factory validation, 3.0.0 API changes, 3.0.1 task handling, 4.0.0 dependency update, 4.0.2 install retries, then 5.0.0 Kotlin and target changes |
+| 2.0.0 | 2.1.0 factory validation, 3.0.0 API changes, 3.0.1 task handling, 4.0.0 dependency update, 4.0.2 install retries, then 5.0.0 Kotlin and target changes |
+| 2.1.0 | 3.0.0 API changes, 3.0.1 task handling, 4.0.0 dependency update, 4.0.2 install retries, then 5.0.0 Kotlin and target changes |
+| 3.0.0 | 3.0.1 task failure and runner checks, 4.0.0 dependency update, 4.0.2 install retries, then 5.0.0 Kotlin and target changes |
+| 3.0.1 | 4.0.0 dependency update, 4.0.2 install retries, then 5.0.0 Kotlin and target changes |
+| 4.0.0–4.0.1 | 4.0.2 install retries, then 5.0.0 Kotlin and target changes |
+| 4.0.2–4.0.5 | 5.0.0 Kotlin and target changes |
+
+## From 4.0.x to 5.0.0
+
+Update the dependency to `io.github.kunal26das:startup:5.0.0`. If you export Startup to Swift,
+update both `api(...)` and `export(...)`. Public Kotlin and Swift APIs and startup behavior are
+unchanged from 4.0.5.
+
+### Build with Kotlin 2.5 or newer
+
+The library is now built with Kotlin 2.5.0. Kotlin 2.4 compilers cannot read the Kotlin/Native,
+Kotlin/JS, and Kotlin/Wasm libraries it produces: compilation reports
+`KLIB loader: Incompatible ABI version 2.5.0` for the Startup library, followed by unresolved
+references to `io.github.kunal26das.startup`. Update your project's Kotlin Gradle plugin to 2.5.0
+or newer. JVM target 11 or newer and the Android requirements are unchanged.
+
+### Remove the macosX64 target
+
+Kotlin 2.5.0 no longer compiles for Intel macOS, and 5.0.0 publishes no `macosX64` artifact.
+Remove `macosX64()` from your Kotlin targets; Kotlin 2.5.0 rejects that declaration in any case.
+Apple Silicon macOS remains available through `macosArm64`. An application that must still ship
+an Intel macOS binary can stay on Startup 4.0.5 and Kotlin 2.4.
 
 ## From 4.0.0 or 4.0.1 to 4.0.2
 

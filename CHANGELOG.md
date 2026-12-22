@@ -3,6 +3,29 @@
 Migration instructions are in the [migration guide](docs/migration.md). Dependency coordinates are
 in the [installation guide](README.md#installation).
 
+## 5.0.0 — 2026-12-22
+
+The public Kotlin and Swift APIs and startup behavior are unchanged from 4.0.5. This release drops
+the `macosX64` target and requires Kotlin 2.5 or newer; see the
+[migration guide](docs/migration.md#from-40x-to-500).
+
+### Removed
+
+- The `macosX64` target. Kotlin 2.5.0 no longer compiles for Intel macOS, so 5.0.0 publishes no
+  artifact for it. Apple Silicon macOS (`macosArm64`) and the three iOS targets remain.
+
+### Changed
+
+- Build the library and sample with Kotlin 2.5.0 instead of 2.4.21. Kotlin 2.4 compilers reject
+  the Kotlin/Native, Kotlin/JS, and Kotlin/Wasm libraries it produces with
+  `Incompatible ABI version 2.5.0`. JVM target 11 and the Android requirements are unchanged.
+- Update the Android Gradle Plugin from 9.4.1 to 9.5.3 and the Gradle wrapper from 9.8.2 to 9.9.4,
+  including the upstream wrapper JAR.
+- Update the pinned OpenSpec development tooling from 1.14.1 to 2.3.0, which needs Node.js 22.20.0
+  or newer. This tooling is not part of the published artifacts.
+- Update installation examples, the contributor setup guide, and the project website for this
+  release.
+
 ## 4.0.5 — 2026-10-27
 
 The public Kotlin and Swift APIs, startup behavior, and Android/JVM requirements are unchanged

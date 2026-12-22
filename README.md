@@ -20,7 +20,7 @@ Add the dependency to your shared module's `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.kunal26das:startup:4.0.5")
+            implementation("io.github.kunal26das:startup:5.0.0")
         }
     }
 }
@@ -32,7 +32,7 @@ Use `api` plus framework `export(...)` when Swift needs these types; follow the
 
 | Requirement | Value |
 | --- | --- |
-| Kotlin compiler | 2.4 or newer; this repository builds with 2.4.21 |
+| Kotlin compiler | 2.5 or newer; this repository builds with 2.5.0 |
 | JVM bytecode target | 11 or newer, including Android consumers |
 | Android devices | API 21 or newer |
 | Android compile SDK | 34 or newer |
@@ -41,7 +41,7 @@ The Android artifact exposes `androidx.startup:startup-runtime` as an API depend
 two Android floors that dependency does: **`minSdk` 21** and **`minCompileSdk` 34**.
 The build checks these values against both AARs and the documentation.
 
-Dependency examples use **4.0.5**. See the [changelog](CHANGELOG.md) for fixes and the
+Dependency examples use **5.0.0**. See the [changelog](CHANGELOG.md) for fixes and the
 [migration guide](docs/migration.md) for behavior changes when upgrading.
 
 ## Quick start
@@ -256,7 +256,7 @@ before adding parallel startup.
 | “No initializer is registered” | Register the component and install its manifest before resolving it |
 | “Cycle detected” | Inspect `StartupException.components` and remove the circular dependency |
 | A runner refuses a dependency read or startup hangs | Follow the [runner thread rules](docs/runtime.md#custom-wave-runners) and [coroutine restrictions](docs/runtime.md#coroutine-initializers) |
-| Kotlin metadata or JVM inlining error | Use a Kotlin 2.4-compatible compiler and JVM target 11 or newer |
+| Kotlin metadata, `Incompatible ABI version`, or JVM inlining error | Use Kotlin 2.5 or newer and JVM target 11 or newer |
 | Swift cannot see registration helpers | Check both `api(...)` and `export(...)` in the [Swift guide](docs/swift.md) |
 
 AndroidX runtime failures use AndroidX's exception type; shared planner validation uses this
