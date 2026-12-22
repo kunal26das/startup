@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Exercises the `expect` over `BaseInitializer` shape on whichever of the ten non-Android
+ * Exercises the `expect` over `BaseInitializer` shape on whichever of the nine non-Android
  * targets is running.
  *
  * The compile is most of the assertion, and it is a compile a platform build cannot make

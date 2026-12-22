@@ -4,7 +4,7 @@ context: |
   Startup is a Kotlin Multiplatform port of AndroidX App Startup.
   Read README.md for consumer contracts, CONTRIBUTING.md for verification commands,
   and CLAUDE.md for maintained source conventions and implementation rationale.
-  Android exposes AndroidX typealiases. Ten other targets share a custom runtime.
+  Android exposes AndroidX typealiases. Nine other targets share a custom runtime.
   Keep public Kotlin and Swift APIs aligned, including Objective-C framework exports.
   Build versions come from gradle/libs.versions.toml and the Gradle wrapper.
   Consumer floors are Android minSdk 21, minCompileSdk 34, and JVM bytecode 11.

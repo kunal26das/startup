@@ -16,7 +16,7 @@ import platform.UIKit.UIApplicationMain
  * The other targets print the report and exit, which is what a program does. An iOS app is
  * not that: it hands control to `UIApplicationMain` and never returns, so the report is
  * rendered by [SampleViewController] instead, and printed as well so that
- * `xcrun simctl launch --console` shows the same lines the other ten targets print.
+ * `xcrun simctl launch --console` shows the same lines the other nine targets print.
  */
 @OptIn(BetaInteropApi::class, ExperimentalForeignApi::class)
 fun main() {

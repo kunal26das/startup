@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Pins the memberless platform-specific initializer shape on the eleven platform
+ * Pins the memberless platform-specific initializer shape on the ten platform
  * compilations, which are the only compilations it survives.
  *
  * An `expect class` extending [BaseInitializer] needs no body for a platform compilation,

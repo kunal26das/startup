@@ -13,7 +13,7 @@ package io.github.kunal26das.startup
  * would double-construct every initializer on Android, where AndroidX builds its own
  * through `getDeclaredConstructor().newInstance()`, and would allocate eagerly off
  * Android. Because AndroidX ignores the factory, a factory that passes constructor
- * arguments works on all ten non-Android targets and throws
+ * arguments works on all nine non-Android targets and throws
  * `StartupException(NoSuchMethodException)` on Android: an initializer must always have a
  * public no-argument constructor.
  *

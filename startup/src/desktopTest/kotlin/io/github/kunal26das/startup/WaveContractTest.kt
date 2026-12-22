@@ -73,7 +73,6 @@ class WaveContractTest {
                     try {
                         task()
                     } catch (throwable: Throwable) {
-                        throwable.message
                     }
                 }
             }
@@ -127,7 +126,6 @@ class WaveContractTest {
                     try {
                         task()
                     } catch (throwable: Throwable) {
-                        throwable.message
                     }
                 }
             }

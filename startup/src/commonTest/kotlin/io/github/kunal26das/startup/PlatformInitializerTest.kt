@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
  * Pins the cheaper platform-specific initializer shape: an `expect class` extending
  * [BaseInitializer] redeclares `create` and nothing else, because [BaseInitializer]
  * already carries a concrete `dependencies`. The `expect` in [PlatformInitializer]
- * compiling on all eleven targets is most of the assertion; this checks it behaves.
+ * compiling on all ten targets is most of the assertion; this checks it behaves.
  */
 class PlatformInitializerTest {
 

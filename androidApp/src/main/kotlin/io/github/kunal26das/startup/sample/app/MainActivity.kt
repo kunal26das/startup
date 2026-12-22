@@ -15,7 +15,7 @@ import io.github.kunal26das.startup.sample.SampleReport
  * Nothing here bootstraps anything. The components were created by
  * `androidx.startup.InitializationProvider` at process start, from the `<meta-data>`
  * entries the `:sample` library contributes to the merged AndroidManifest, which is the
- * whole point of the Android path: the same initializers the other ten targets install
+ * whole point of the Android path: the same initializers the other nine targets install
  * programmatically arrive here through the manifest instead.
  *
  * [AndroidSampleStartup.isEager] is the proof. AndroidX answers it from what the provider

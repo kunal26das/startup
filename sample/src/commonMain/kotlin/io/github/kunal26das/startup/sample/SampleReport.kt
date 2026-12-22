@@ -7,7 +7,7 @@ import io.github.kunal26das.startup.initializerKey
 /**
  * Renders what the shared startup graph actually did, as lines a human can read.
  *
- * Every platform's entry point prints or displays exactly these lines, so the eleven
+ * Every platform's entry point prints or displays exactly these lines, so the ten
  * builds can be held side by side and compared. Nothing here is platform specific: the
  * only thing that changes between targets is the crash-reporting SDK the report names,
  * which is the point it exists to show.

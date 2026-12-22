@@ -19,7 +19,7 @@ import io.github.kunal26das.startup.StartupContext
  * Every `actual` must be a class with a public no-argument constructor. AndroidX ignores
  * the factory in the manifest object and reflects with
  * `getDeclaredConstructor().newInstance()`, so an `actual object` would work on the other
- * ten targets and throw on Android.
+ * nine targets and throw on Android.
  */
 expect class CrashReportingInitializer() : Initializer<CrashReporting> {
 

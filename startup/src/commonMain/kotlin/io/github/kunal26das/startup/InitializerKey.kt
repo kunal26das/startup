@@ -7,7 +7,7 @@ import kotlin.reflect.KClass
  *
  * On Android this **is** `java.lang.Class`, so a key produced here is exactly the token
  * `androidx.startup.AppInitializer` and `InitializationProvider` already expect. On the
- * other ten targets it is a small value-like wrapper around a [KClass] with equality and
+ * other nine targets it is a small value-like wrapper around a [KClass] with equality and
  * a hash code, so it can be used as a map key.
  *
  * Build one with [initializerKey].

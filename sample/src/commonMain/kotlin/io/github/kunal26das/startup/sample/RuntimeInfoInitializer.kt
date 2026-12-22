@@ -15,7 +15,7 @@ import io.github.kunal26das.startup.StartupContext
  *
  * **The `override fun create` below is not optional, and dropping it is a compile error a
  * platform compilation cannot see.** An `expect class` with no body at all links and runs
- * on all eleven targets and is rejected by `compileCommonMainKotlinMetadata` with
+ * on all ten targets and is rejected by `compileCommonMainKotlinMetadata` with
  * *Class 'RuntimeInfoInitializer' is not abstract and does not implement abstract member*,
  * so this file is where that stays honest: `sample` is metadata-compiled by
  * `./gradlew build`, and `startup/src/commonTest` is not.

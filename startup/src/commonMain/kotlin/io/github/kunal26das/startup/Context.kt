@@ -9,7 +9,7 @@ package io.github.kunal26das.startup
  * both into a single file is a "Conflicting import" compile error. Shared code that has
  * to spell the type out can use the [StartupContext] alias instead.
  *
- * On the other ten targets this is an empty abstract class, and [DefaultContext] is the
+ * On the other nine targets this is an empty abstract class, and [DefaultContext] is the
  * instance the library hands to initializers that need nothing from the platform.
  */
 expect abstract class Context()

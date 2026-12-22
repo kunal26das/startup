@@ -4,7 +4,7 @@ import io.github.kunal26das.startup.BaseInitializer
 import io.github.kunal26das.startup.StartupContext
 
 /**
- * On the other ten targets the graph is planned by this library's own `StartupPlanner`
+ * On the other nine targets the graph is planned by this library's own `StartupPlanner`
  * and created by its own engine.
  *
  * One `actual` covers all ten, because nothing here is per target. The override is

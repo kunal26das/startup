@@ -2,7 +2,7 @@
 
 A Kotlin Multiplatform port of AndroidX App Startup, published as `io.github.kunal26das:startup`.
 On Android the public API is a set of `typealias`es of `androidx.startup`, with zero wrapper types.
-On the other ten targets it is a hand-written runtime whose order comes from Kahn's algorithm.
+On the other nine targets it is a hand-written runtime whose order comes from Kahn's algorithm.
 
 ## Documentation map
 
@@ -67,7 +67,7 @@ startup/                  the published library
                           the initializerKey overloads, componentName, and the four 3.0.0 adds
                           — initializeComponentOrNull, StartupWaveThread, StartupOnce and
                           awaitBlocking
-  src/nonAndroidMain      the runtime for the other ten targets
+  src/nonAndroidMain      the runtime for the other nine targets
   src/desktopMain         the JVM StartupLock, StartupWaveThread, StartupOnce, awaitBlocking
   src/nativeMain          the Kotlin/Native StartupLock, StartupMutex's expect,
                           StartupWaveThread, StartupOnce, awaitBlocking
@@ -78,8 +78,8 @@ startup/                  the published library
                           and the awaitBlocking that refuses
   src/wasmJsMain          the single-threaded StartupLock, StartupWaveThread and StartupOnce,
                           and the awaitBlocking that refuses
-  src/commonTest          planner and manifest tests, run on all eleven targets
-  src/nonAndroidTest      engine tests, run on the ten non-Android targets
+  src/commonTest          planner and manifest tests, run on all ten targets
+  src/nonAndroidTest      engine tests, run on the nine non-Android targets
   src/desktopTest         the concurrency, wave-contract, barrier and coroutine tests, which
                           need real threads; the wave-sibling refusal is in nonAndroidTest,
                           because a same-thread runner needs none
@@ -90,20 +90,20 @@ sample/                   not published; proves a consumer writes an initializer
   src/commonMain          shared initializers, the two expect initializers, SampleReport
   src/androidMain         the Android actual, plus the AndroidManifest <meta-data> entries
   src/nonAndroidMain      the non-Android actual, the expect Platform, and SampleLauncher
-  src/consoleMain         the main() that prints and exits, for the seven console targets
+  src/consoleMain         the main() that prints and exits, for the six console targets
   src/iosMain             the main() that calls UIApplicationMain, plus the delegate and controller
   src/{apple,desktop,js,wasmJs,linux,mingw}Main   one Platform actual each
   src/{js,wasmJs}Main/resources                   the browser page for each web target
   src/androidHostTest     manifest parity and the AndroidX reflection contract
-  src/nonAndroidTest      bootstrap, platform-SDK and report tests, run on all ten targets
+  src/nonAndroidTest      bootstrap, platform-SDK and report tests, run on all nine targets
   iosApp/Info.plist       the bundle the iOS app is assembled around
 androidApp/               not published; the launchable Android application
   src/main                one Activity, plus the manifest that merges the sample's provider block
 ```
 
 The sample is runnable, not merely compilable. `binaries.executable()` on every Kotlin/Native target
-and on both web targets, and `mainRun { mainClass }` on `desktop`, give ten builds an entry point.
-Seven of them share the `fun main()` in `consoleMain`, which prints the report and exits. The three
+and on both web targets, and `mainRun { mainClass }` on `desktop`, give nine builds an entry point.
+Six of them share the `fun main()` in `consoleMain`, which prints the report and exits. The three
 iOS targets use the `fun main()` in `iosMain` instead, because an app there is a UIKit process that
 never returns; `consoleMain` exists purely so that the two cannot collide, and it is
 `nonAndroidMain` minus `iosMain`. Only `NativeBuildType.DEBUG` executables are declared, because a
@@ -146,7 +146,7 @@ in its own section of `SampleReport` instead of joining the initialization order
 
 Every `actual` initializer must be a class with a public no-argument constructor, never an `object`.
 AndroidX reflects with `getDeclaredConstructor().newInstance()` and ignores the manifest factory, so
-an `object` compiles on all eleven targets and throws only on Android.
+an `object` compiles on all ten targets and throws only on Android.
 
 `AndroidManifestParityTest` holds `sample/src/androidMain/AndroidManifest.xml` and
 `SampleStartup.manifest` in step, and from 2.0.0 it does so with no library API at all: it reads the
@@ -174,9 +174,9 @@ integration.
 
 ## Source-set hierarchy
 
-`applyDefaultHierarchyTemplate()` plus four `dependsOn` edges, which is what covers all ten
+`applyDefaultHierarchyTemplate()` plus four `dependsOn` edges, which is what covers all nine
 non-Android targets. `native` is the template's own group, so `iosArm64`, `iosSimulatorArm64`,
-`iosX64`, `macosArm64`, `macosX64`, `linuxX64` and `mingwX64` all reach `nonAndroidMain` through it.
+`iosX64`, `macosArm64`, `linuxX64` and `mingwX64` all reach `nonAndroidMain` through it.
 
 ```
 commonMain
@@ -232,7 +232,7 @@ None of the eight had a counterpart in `androidx.startup`, and mirroring `androi
 whole contract of this library. They were also the only platform asymmetry in README.md's
 API-mapping table: three existed on the ten non-Android targets and not on Android, four existed for
 Android's manifest and did nothing useful off it, and one existed on the Apple targets alone. The API
-is now one shape on all eleven targets.
+is now one shape on every target.
 
 **Do not add any of them back, and do not add a ninth declaration of that kind.** A declaration earns
 its place in this library by having an `androidx.startup` counterpart to mirror, not by being useful
@@ -252,7 +252,7 @@ are argued for under **Verified shapes** below. The other two:
   returning `nil`, which the Objective-C export makes the natural thing to write, crashed the reader
   with a `NullPointerException` raised inside the library. AndroidX has no counterpart because on
   Android neither problem exists: a key is a `java.lang.Class` and `create` is `@NonNull`. This
-  declaration exists to make the other ten targets reach the behaviour Android already had.
+  declaration exists to make the other nine targets reach the behaviour Android already had.
 - `StartupTask`'s public constructor. 2.1.0's wave was `List<() -> Unit>`, which a host could
   fabricate to test its own runner. Naming the component took that away; making the constructor
   public gives it back. The engine never trusts a task it did not create.
@@ -300,7 +300,7 @@ is not, and cannot be without adding API that androidx.startup has no counterpar
 
 ## Verified shapes, and the near-misses that fail
 
-Every construct below was compile-verified on all eleven targets. Each one has a neighbour that
+Every construct below was compile-verified on all ten targets. Each one has a neighbour that
 looks equivalent and does not compile; those are listed so they are not re-derived.
 
 - `expect abstract class Context()` — must be `abstract` and must carry the explicit `()`.
@@ -390,7 +390,7 @@ looks equivalent and does not compile; those are listed so they are not re-deriv
   published libraries, KSP in `commonMain`, cinterop commonization.
 - **Where the two shapes are pinned, and why the pin moved.** `MemberlessInitializer` and
   `PlatformInitializer` in `startup/src/commonTest`, with actuals in `nonAndroidTest` and
-  `androidHostTest`, cover the eleven platform compilations, and `AndroidInitializerContractTest`
+  `androidHostTest`, cover the ten platform compilations, and `AndroidInitializerContractTest`
   asserts the bytecode of both is unchanged: public no-argument constructor,
   `implements androidx.startup.Initializer`, AndroidX's own `dependencies()` signature. A test source
   set gets **no** metadata compilation — `ls startup/build/classes/kotlin/metadata` lists
@@ -490,13 +490,13 @@ looks equivalent and does not compile; those are listed so they are not re-deriv
   requirements.
 - **`CoroutineInitializer` is the one coroutine in the artifact**, added in 3.0.0 against this
   file's own three-release stance, because the stance was answering the wrong question. `suspend` is
-  a language feature on all eleven targets; only *blocking a thread to await one* is missing on JS
+  a language feature on all ten targets; only *blocking a thread to await one* is missing on JS
   and Wasm. Wish's real initializers are `suspend (WishContext) -> T` smuggled through a
   fire-and-forget `GlobalScope.launch`, so its graph ordered the launches and not the completions —
   which is to say its dependency edges did not wait, which is to say they were not edges. The bridge
   is `internal expect fun <T> awaitBlocking(block: suspend () -> T): T`: `runBlocking` on Android,
   JVM and Native, and a `StartupException` on JS and Wasm, exactly the shape `StartupLock` already
-  uses for a capability nine targets have and two do not. It costs
+  uses for a capability eight targets have and two do not. It costs
   `kotlinx-coroutines-core` in the Android, JVM and native artifacts and nothing in the JS and Wasm
   ones. `CoroutineInitializer<T : Any>` bounds `T` because `androidx.startup.Initializer` declares
   `create` `@NonNull`, and without the bound `compileAndroidMain` rejects the override.
@@ -562,7 +562,7 @@ failing first.
 
 ## The planner
 
-`StartupPlanner` lives in `commonMain` as the single copy for all eleven targets, so a regression in
+`StartupPlanner` lives in `commonMain` as the single copy for all ten targets, so a regression in
 the ordering rules cannot hide on one platform. Eight properties matter and each has a test:
 
 1. Kahn with an in-degree map and a FIFO ready queue seeded in declaration order. Every map and set
@@ -649,16 +649,16 @@ Deliberate, documented in README.md and docs/runtime.md, and not to be "fixed" s
   else, because `KClass.qualifiedName` does not compile on Kotlin/JS. That is why an AndroidManifest
   parity check has to live in an Android source set: `sample`'s `AndroidManifestParityTest` compares
   `eagerComponents.map { it.name }` against the XML and could not do so from `commonTest`.
-- `AppInitializer` is the same two members on all eleven targets as of 2.0.0. Until 1.1.0 it carried
+- `AppInitializer` is the same two members on every target as of 2.0.0. Until 1.1.0 it carried
   `isInitialized`, `initializationOrder` and `manifest` off Android; they stayed out of the `expect`
   because `androidx.startup.AppInitializer` is a `typealias` target, so nothing can be added to it,
   and it exposes neither the order it created things in nor any state to derive one from. Removing
-  them closed this row of the difference rather than papering over it: the answer on all eleven
-  targets is to record what you need from inside your own `create`, which is what `sample`'s
+  them closed this row of the difference rather than papering over it: the answer on every
+  target is to record what you need from inside your own `create`, which is what `sample`'s
   `SampleReport` already does.
-- `macosX64` and `iosX64` Gradle test runners are disabled on an arm64 Mac. A linked binary is not
-  runtime coverage: macOS x64 binaries can be executed separately through Rosetta, while iOS x64
-  requires a compatible simulator runtime. CI currently has no Intel Apple execution job.
+- The `iosX64` Gradle test runner is disabled on an arm64 Mac. A linked binary is not runtime
+  coverage: iOS x64 requires a compatible simulator runtime. CI currently has no Intel Apple
+  execution job. `macosX64` is no longer a target: Kotlin 2.5.0 removed compilation for it.
 
 ## Build
 
@@ -679,13 +679,13 @@ listed only those reported a shape as working when it was not.
 
 **`./gradlew build` emits no `w:` warning from any source file, and it stays that way.** As of 2.0.0
 no `.kt` file carries `@Suppress("DEPRECATION")` at all — the eight declarations that needed one are
-gone — so one appearing in Kotlin source again is a signal that something was reintroduced. The one
-`w:` the build does print, `target macos_x64 is deprecated and will be removed soon`, comes from the
-Kotlin/Native target-tier policy rather than from anything in this repository, appears whenever a
-`macosX64` compilation actually executes rather than being up to date, and has no source-level
-suppression — the two `@Suppress("DEPRECATION")` annotations left in the repository are the ones on
-`macosX64()` in the two build scripts, and they silence the Gradle DSL deprecation, not the
-compiler's.
+gone — so one appearing in Kotlin source again is a signal that something was reintroduced. Through
+Kotlin 2.4.21 the build also printed `target macos_x64 is deprecated and will be removed soon`, from
+the Kotlin/Native target-tier policy, and both build scripts carried `@Suppress("DEPRECATION")` on
+`macosX64()`. Kotlin 2.5.0 removed compilation for that target, so the target, both annotations and
+the warning went together, and the build now prints no `w:` at all. Kotlin 2.5.0 also reports a
+lambda whose last expression is a discarded value coerced to `Unit`: a test runner that swallows a
+task's failure does so with an empty `catch` block, not by evaluating `throwable.message`.
 
 Three verification tasks are wired into `check` beyond the tests.
 
@@ -745,7 +745,7 @@ handle insets is drawn under the status bar and the action bar. `androidApp` use
 theme and `fitsSystemWindows = true`; without both, the first four lines of the report are invisible
 on screen while still appearing in Logcat.
 
-`linuxX64Test`, `mingwX64Test`, `macosX64Test` and `iosX64Test` are auto-disabled on an arm64 Mac,
+`linuxX64Test`, `mingwX64Test` and `iosX64Test` are auto-disabled on an arm64 Mac,
 so linking their test binaries is the local proof; CI runs the first two for real on
 `ubuntu-latest` and `windows-latest`.
 
