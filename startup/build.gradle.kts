@@ -88,7 +88,6 @@ kotlin {
     }
     iosX64()
     macosArm64()
-    @Suppress("DEPRECATION") macosX64()
     linuxX64()
     mingwX64()
     js { browser(); nodejs() }

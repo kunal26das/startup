@@ -16,7 +16,7 @@ The repository currently uses:
 | --- | --- | --- |
 | JDK | 21 | Install any JDK 21 distribution and set `JAVA_HOME` to it; CI uses Temurin. |
 | Gradle | 9.9.4 | Use the checked-in wrapper. |
-| Kotlin | 2.4.21 | Resolved by Gradle. |
+| Kotlin | 2.5.0 | Resolved by Gradle. |
 | Android Gradle Plugin | 9.5.3 | Resolved by Gradle. |
 | Android SDK platform | 37 | Install it and Platform-Tools through the Android SDK Manager. |
 
@@ -68,7 +68,6 @@ in both `startup` and `sample`.
 | Kotlin/JS and Kotlin/Wasm | `./gradlew jsNodeTest wasmJsNodeTest` | Gradle-managed JavaScript tooling. |
 | Browser execution | `./gradlew jsBrowserTest wasmJsBrowserTest` | Chrome/Chromium accessible to Karma. |
 | Apple Silicon macOS and iOS simulator | `./gradlew macosArm64Test iosSimulatorArm64Test` | Apple Silicon Mac, Xcode, and an arm64 simulator runtime. |
-| Intel macOS | `./gradlew macosX64Test` | An x86-64 macOS execution environment. |
 | Intel iOS simulator | `./gradlew iosX64Test` | An x86-64 simulator runtime; current installed runtimes may not provide one. |
 | Linux native runtime | `./gradlew linuxX64Test` | Linux x86-64. |
 | Windows native runtime | `.\gradlew.bat mingwX64Test` | Windows x86-64. |

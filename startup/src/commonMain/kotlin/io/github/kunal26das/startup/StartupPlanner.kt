@@ -3,7 +3,7 @@ package io.github.kunal26das.startup
 /**
  * Turns a [StartupManifest] into a [StartupPlan] with Kahn's algorithm.
  *
- * This lives in `commonMain` and is the single copy for all eleven targets: Android runs
+ * This lives in `commonMain` and is the single copy for all ten targets: Android runs
  * `androidx.startup` at runtime, but the planner still compiles and unit-tests there, so
  * a regression in the ordering rules cannot hide on one platform.
  *
@@ -133,7 +133,7 @@ object StartupPlanner {
      * It does construct every registered initializer, because reading `dependencies()`
      * needs one, so a factory with side effects runs here — on Android too, where
      * [Startup.install] would never have called it. That is what makes this the way to
-     * reach these diagnostics on all eleven targets.
+     * reach these diagnostics on all ten targets.
      *
      * @throws StartupException with the same diagnostics [plan] would raise.
      */

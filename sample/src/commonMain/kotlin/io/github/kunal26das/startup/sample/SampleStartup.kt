@@ -8,7 +8,7 @@ import io.github.kunal26das.startup.initializerKey
 
 /**
  * The whole bootstrap of the sample application, written once in shared code and compiled
- * for Android and for the other ten targets without a single platform branch.
+ * for Android and for the other nine targets without a single platform branch.
  */
 object SampleStartup {
 
@@ -19,7 +19,7 @@ object SampleStartup {
      *
      * Every factory here constructs its initializer with no arguments. That is not a
      * style choice: on Android AndroidX ignores these factories and reflects on the class
-     * instead, so a factory that passed constructor arguments would work on the other ten
+     * instead, so a factory that passed constructor arguments would work on the other nine
      * targets and throw on Android.
      */
     val manifest: StartupManifest = StartupManifest {

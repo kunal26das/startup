@@ -25,7 +25,6 @@ starting an emulator or simulator.
 | JVM | `./gradlew :sample:desktopRun` | Repository setup. |
 | Android | `./gradlew :androidApp:installDebug` | A connected emulator or device running Android API 26 or newer; launch **App Startup sample** afterward. |
 | macOS arm64 | `./gradlew :sample:runDebugExecutableMacosArm64` | Apple Silicon Mac and Xcode. |
-| macOS x86-64 | `./gradlew :sample:runDebugExecutableMacosX64` | Intel Mac and Xcode. |
 | Linux x86-64 | `./gradlew :sample:runDebugExecutableLinuxX64` | Linux x86-64 host. |
 | Windows x86-64 | `.\gradlew.bat :sample:runDebugExecutableMingwX64` | Windows x86-64 host. |
 | Kotlin/JS in Node | `./gradlew :sample:jsNodeRun` | Gradle-managed JavaScript tooling. |
@@ -76,9 +75,6 @@ or device packaging and signing workflow; linking their executables is not a suc
 Use the native-host commands above when that host is available. Cross-linked artifacts can also
 be exercised in a suitable compatibility environment:
 
-- On Apple Silicon, the macOS x86-64 executable can run through installed Rosetta. Link it with
-  `./gradlew :sample:linkDebugExecutableMacosX64`, then run
-  `arch -x86_64 ./sample/build/bin/macosX64/debugExecutable/sample.kexe`.
 - A Docker environment that supports `linux/amd64` can run the Linux executable. After linking
   with `./gradlew :sample:linkDebugExecutableLinuxX64`, run:
 

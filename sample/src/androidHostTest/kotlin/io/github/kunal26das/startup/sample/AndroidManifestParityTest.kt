@@ -10,8 +10,8 @@ import kotlin.test.assertNotNull
  *
  * The two are genuinely separate sources of truth: off Android the shared manifest object
  * decides what is created, while on Android AndroidX reads only the XML. A component
- * added to one and forgotten in the other initializes on ten targets and silently does
- * nothing on the eleventh, which is the failure this test exists to prevent.
+ * added to one and forgotten in the other initializes on nine targets and silently does
+ * nothing on the tenth, which is the failure this test exists to prevent.
  *
  * From 2.0.0 the library reconciles nothing, so this is written entirely against the API
  * that stays: the XML is read from disk, and the shared side is

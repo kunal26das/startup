@@ -6,7 +6,7 @@ package io.github.kunal26das.startup
  * On Android this **is** `androidx.startup.Initializer`: an implementation written in
  * `commonMain` compiles to `implements androidx.startup.Initializer`, so AndroidX
  * discovers it through `InitializationProvider` and instantiates it reflectively with
- * no adapter in between. On the other ten targets the library supplies its own runtime
+ * no adapter in between. On the other nine targets the library supplies its own runtime
  * that orders the same graph with Kahn's algorithm.
  *
  * Neither member can carry a default body, because an `expect` member may not have one

@@ -237,7 +237,7 @@ but does not call `create`. Keep factories and dependency declarations free of s
 | JavaScript and Wasm | Call `Startup.install` with a `StartupManifest` | Ordinary initializers work; the blocking `CoroutineInitializer` bridge is unsupported |
 
 Configured targets: `android`, `desktop` (JVM), `iosArm64`, `iosSimulatorArm64`, `iosX64`,
-`macosArm64`, `macosX64`, `linuxX64`, `mingwX64`, `js`, and `wasmJs`.
+`macosArm64`, `linuxX64`, `mingwX64`, `js`, and `wasmJs`.
 Both web targets support Node and browsers. See [platform verification](CONTRIBUTING.md#platform-verification)
 for host requirements and CI coverage; a linked test binary does not necessarily mean it ran.
 

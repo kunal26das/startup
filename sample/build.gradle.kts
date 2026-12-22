@@ -51,8 +51,6 @@ kotlin {
     }
     iosX64 { binaries.executable(nativeBuildTypes) { entryPoint = nativeEntryPoint } }
     macosArm64 { binaries.executable(nativeBuildTypes) { entryPoint = nativeEntryPoint } }
-    @Suppress("DEPRECATION")
-    macosX64 { binaries.executable(nativeBuildTypes) { entryPoint = nativeEntryPoint } }
     linuxX64 { binaries.executable(nativeBuildTypes) { entryPoint = nativeEntryPoint } }
     mingwX64 { binaries.executable(nativeBuildTypes) { entryPoint = nativeEntryPoint } }
     js {

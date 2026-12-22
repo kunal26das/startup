@@ -29,7 +29,7 @@ actual object Startup {
      *
      * `androidx.startup` owns creation on Android and runs each component depth first on
      * the calling thread, with no seam to hand a wave anywhere else. Shared code may pass
-     * a runner unconditionally: it takes effect on the other ten targets and changes
+     * a runner unconditionally: it takes effect on the other nine targets and changes
      * nothing here.
      */
     actual fun install(
