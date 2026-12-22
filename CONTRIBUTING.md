@@ -17,7 +17,7 @@ The repository currently uses:
 | JDK | 21 | Install any JDK 21 distribution and set `JAVA_HOME` to it; CI uses Temurin. |
 | Gradle | 9.8.2 | Use the checked-in wrapper. |
 | Kotlin | 2.4.21 | Resolved by Gradle. |
-| Android Gradle Plugin | 9.4.1 | Resolved by Gradle. |
+| Android Gradle Plugin | 9.5.3 | Resolved by Gradle. |
 | Android SDK platform | 37 | Install it and Platform-Tools through the Android SDK Manager. |
 
 Versions come from [the version catalog](gradle/libs.versions.toml),
