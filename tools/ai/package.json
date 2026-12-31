@@ -7,7 +7,7 @@
     "node": ">=22.20.0"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.3.0",
+    "@fission-ai/openspec": "2.5.0",
     "yaml": "2.9.1"
   }
 }
